@@ -1,3 +1,4 @@
+# Git dev branch practice
 AWSTemplateFormatVersion: '2010-09-09'
 Description: 'A simple beginner template that launches an EC2 instance hosting a demo website.'
 
@@ -52,3 +53,4 @@ Outputs:
   WebsiteURL:
     Description: 'Click this URL to view your live demo website'
     Value: !Sub 'http://${MyFirstWebServer.PublicIp}'
+
