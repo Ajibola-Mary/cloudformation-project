@@ -1,0 +1,54 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: 'A simple beginner template that launches an EC2 instance hosting a demo website.'
+
+Resources:
+  # 1. Firewall rules to let people visit your website
+  WebSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: 'Allow public web traffic on port 80 and SSH on port 22'
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 80
+          ToPort: 80
+          CidrIp: 0.0.0.0/0
+        - IpProtocol: tcp
+          FromPort: 22
+          ToPort: 22
+          CidrIp: 0.0.0.0/0
+
+  # 2. The actual virtual server
+  MyFirstWebServer:
+    Type: AWS::EC2::Instance
+    Properties:
+      # Hardcoded beginner-friendly settings
+      InstanceType: t3.micro
+      ImageId: '{{resolve:ssm:/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64}}'
+      SecurityGroupIds:
+        - !Ref WebSecurityGroup
+      
+      # Automation script to install Apache and build the demo webpage
+      UserData:
+        Fn::Base64: !Sub |
+          #!/bin/bash
+          # Update the OS packages
+          dnf update -y
+          # Install the Apache Web Server
+          dnf install -y httpd
+          # Start the web server software
+          systemctl start httpd
+          systemctl enable httpd
+          # Create a friendly landing page
+          echo "<html><body><h1>Welcome to My First CloudFormation Website!</h1><p>Deployed successfully via AWS CloudFormation.</p></body></html>" > /var/ troughs/html/index.html
+          # Fix target location path if missing
+          echo "<html><body><h1>Welcome to My First CloudFormation Website!</h1><p>Deployed successfully via AWS CloudFormation.</p></body></html>" > /var/www/html/index.html
+
+      Tags:
+        - Key: Name
+          Value: BeginnerDemoServer
+
+Outputs:
+  # 3. The clickable link to view your live website
+  WebsiteURL:
+    Description: 'Click this URL to view your live demo website'
+    Value: !Sub 'http://${MyFirstWebServer.PublicIp}'
